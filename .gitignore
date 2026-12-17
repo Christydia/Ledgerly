@@ -22,3 +22,8 @@ dev-server.log
 .aistudio/
 .next-dev.log
 
+
+# Local build logs
+.next-build.log
+.next-start.log
+
