@@ -1,0 +1,1 @@
+"""SmartBank FastAPI backend package."""

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#14231f" />
+    <title>Offline · Ledgerly</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: radial-gradient(circle at 20% 0%, #1b3a32 0%, #0d1412 55%, #080b0a 100%);
+        color: #e8f3ee;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main {
+        width: 100%;
+        max-width: 420px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.045);
+        padding: 32px;
+        text-align: center;
+      }
+      .mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 15px;
+        background: #34d399;
+        color: #14231f;
+        margin-bottom: 20px;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 21px;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0;
+        color: #9fb5ab;
+        font-size: 13.5px;
+        line-height: 1.65;
+      }
+      .hint {
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 12px;
+        color: #7c9188;
+      }
+      button {
+        margin-top: 24px;
+        width: 100%;
+        border: 0;
+        border-radius: 11px;
+        background: #34d399;
+        color: #10201b;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 11px 16px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-hidden="true">
+        <svg width="27" height="27" viewBox="0 0 32 32" fill="none">
+          <path d="M8 22V14l8-5 8 5v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M12 22v-5h8v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <h1>You're offline</h1>
+      <p>
+        Ledgerly needs a connection to load borrower records. Your session is still secure —
+        reconnect and try again.
+      </p>
+      <button type="button" onclick="window.location.reload()">Try again</button>
+      <p class="hint">Nothing you were viewing has been stored on this device.</p>
+    </main>
+  </body>
+</html>

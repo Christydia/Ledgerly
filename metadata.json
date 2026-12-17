@@ -1,0 +1,8 @@
+{
+  "name": "Ledgerly — AI Loan Management",
+  "description": "Real-time loan management platform with AI risk assessment, Gemini Loan Management Assistant, live portfolio analytics, and repayment tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

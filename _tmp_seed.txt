@@ -1,0 +1,204 @@
+﻿private seed() {
+    const now = new Date()
+
+    const borrowersSeed: Omit<BorrowerRecord, 'id'>[] = [
+      {
+        fullName: 'Maya Lin',
+        email: 'maya.lin@example.com',
+        phone: '+1-415-555-0142',
+        creditScore: 762,
+        monthlyIncome: 8200.0,
+        createdAt: daysAgoIso(now, 90),
+      },
+      {
+        fullName: 'Carlos Rivera',
+        email: 'carlos.rivera@example.com',
+        phone: '+1-312-555-0188',
+        creditScore: 694,
+        monthlyIncome: 5900.0,
+        createdAt: daysAgoIso(now, 75),
+      },
+      {
+        fullName: 'Elena Rostova',
+        email: 'elena.rostova@example.com',
+        phone: '+1-206-555-0119',
+        creditScore: 615,
+        monthlyIncome: 4300.0,
+        createdAt: daysAgoIso(now, 60),
+      },
+      {
+        fullName: 'Jordan Vance',
+        email: 'jordan.vance@example.com',
+        phone: '+1-646-555-0174',
+        creditScore: 735,
+        monthlyIncome: 9500.0,
+        createdAt: daysAgoIso(now, 20),
+      },
+    ]
+
+    for (const b of borrowersSeed) {
+      this.borrowers.push({ id: this.nextBorrowerId++, ...b })
+    }
+
+    const loansSeed: Array<Omit<LoanRecord, 'id' | 'manualReview' | 'riskFlags'>> = [
+      {
+        borrowerId: 1,
+        principal: 25000.0,
+        interestRate: 8.5,
+        termMonths: 24,
+        purpose: 'Equipment expansion',
+        status: 'active',
+        startDate: daysAgoIso(now, 85),
+        createdAt: daysAgoIso(now, 88),
+      },
+      {
+        borrowerId: 2,
+        principal: 12000.0,
+        interestRate: 10.2,
+        termMonths: 18,
+        purpose: 'Working capital',
+        status: 'active',
+        startDate: daysAgoIso(now, 50),
+        createdAt: daysAgoIso(now, 52),
+      },
+      {
+        borrowerId: 3,
+        principal: 8500.0,
+        interestRate: 14.5,
+        termMonths: 12,
+        purpose: 'Inventory bridge',
+        status: 'defaulted',
+        startDate: daysAgoIso(now, 45),
+        createdAt: daysAgoIso(now, 47),
+      },
+      {
+        borrowerId: 4,
+        principal: 18000.0,
+        interestRate: 9.0,
+        termMonths: 36,
+        purpose: 'Fleet upgrade',
+        status: 'pending',
+        startDate: null,
+        createdAt: daysAgoIso(now, 3),
+      },
+      {
+        borrowerId: 1,
+        principal: 6000.0,
+        interestRate: 7.2,
+        termMonths: 6,
+        purpose: 'POS hardware',
+        status: 'paid',
+        startDate: daysAgoIso(now, 180),
+        createdAt: daysAgoIso(now, 185),
+      },
+    ]
+
+    for (const l of loansSeed) {
+      this.loans.push({ id: this.nextLoanId++, ...l, manualReview: false, riskFlags: [] })
+    }
+
+    const paymentsSeed: Omit<PaymentRecord, 'id'>[] = [
+      {
+        loanId: 1,
+        amount: 1136.39,
+        method: 'bank_transfer',
+        note: 'Installment #1',
+        paidAt: daysAgoIso(now, 55),
+      },
+      {
+        loanId: 1,
+        amount: 1136.39,
+        method: 'bank_transfer',
+        note: 'Installment #2',
+        paidAt: daysAgoIso(now, 25),
+      },
+      {
+        loanId: 2,
+        amount: 721.85,
+        method: 'card',
+        note: 'Auto-debit #1',
+        paidAt: daysAgoIso(now, 18),
+      },
+      {
+        loanId: 3,
+        amount: 765.24,
+        method: 'cash',
+        note: 'Partial recovery',
+        paidAt: daysAgoIso(now, 32),
+      },
+      {
+        loanId: 5,
+        amount: 6126.6,
+        method: 'bank_transfer',
+        note: 'Early full payoff',
+        paidAt: daysAgoIso(now, 110),
+      },
+    ]
+
+    for (const p of paymentsSeed) {
+      this.payments.push({ id: this.nextPaymentId++, ...p })
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Identity, sessions & audit                                       */
+  /* ---------------------------------------------------------------- */
+
+  private ensureIdentity() {
+    const isProduction = isProductionRuntime()
+
+    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
+    const adminHash = (process.env.ADMIN_PASSWORD_HASH || '').trim()
+    // A hash mangled by dotenv-expand (e.g. `$` segments stripped, leaving
+    // `scrypt`) would create an account nobody can ever sign into. Refuse to
+    // provision it and say exactly how to fix it instead of failing silently.
+    const adminHashValid = adminHash ? isSupportedHash(adminHash) : false
+    if (adminEmail && adminHash && !adminHashValid) {
+      console.error(
+        '[Ledgerly] ADMIN_PASSWORD_HASH is malformed and was ignored. ' +
+          'Regenerate it with `npm run auth:setup -- <email> "<password>"`, which escapes `$` for .env.',
+      )
+    }
+    const hasConfiguredAdmin = Boolean(adminEmail && adminHashValid)
+    if (hasConfiguredAdmin && !this.users.some((user) => user.email === adminEmail)) {
+      this.users.push({
+        id: this.nextUserId++,
+        email: adminEmail,
+        name: process.env.ADMIN_NAME?.trim() || 'Administrator',
+        role: 'admin',
+        borrowerId: null,
+        passwordHash: adminHash,
+        createdAt: nowIso(),
+        lastLoginAt: null,
+        lastLoginFingerprint: null,
+        failedAttempts: 0,
+        lockedUntil: null,
+      })
+    }
+
+    // Never seed shared demo credentials in production.
+    if (isProduction) return
+
+    const addIfMissing = (user: Omit<UserRecord, 'id'>) => {
+      if (this.users.some((entry) => entry.email === user.email)) return
+      this.users.push({ id: this.nextUserId++, ...user })
+    }
+
+    // Do not create the shared demo administrator when a real administrator
+    // has been provisioned through ADMIN_EMAIL/ADMIN_PASSWORD_HASH.
+    if (!hasConfiguredAdmin) {
+      addIfMissing({
+        email: 'admin@ledgerly.app',
+        name: 'Demo Administrator',
+        role: 'admin',
+        borrowerId: null,
+        passwordHash: hashPassword('Admin@123456'),
+        createdAt: nowIso(),
+        lastLoginAt: null,
+        lastLoginFingerprint: null,
+        failedAttempts: 0,
+        lockedUntil: null,
+      })
+    }
+
+    addIfMissing

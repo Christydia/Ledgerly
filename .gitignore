@@ -1,0 +1,24 @@
+.env
+.env.*
+agent.env
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.next/
+node_modules/
+release/
+data/
+data-before-reset-*/
+backend/data/
+backend/uploads/
+tsconfig.tsbuildinfo
+dev-server.log
+/COMPOSE_FILE/
+/compose-demo/
+/Virtual Machines/
+
+# Local AI studio artifacts
+.aistudio/
+.next-dev.log
+

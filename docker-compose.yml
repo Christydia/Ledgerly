@@ -1,0 +1,99 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend.dev
+    ports:
+      - "3000:3000"
+    environment:
+      BACKEND_URL: http://backend:8000
+      APP_ENV: ${APP_ENV:-development}
+      BACKEND_API_TOKEN: ${BACKEND_API_TOKEN:?Run npm run auth:setup first}
+      SESSION_SECRET: ${SESSION_SECRET:?Run npm run auth:setup first}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-flash-latest}
+      LEDGERLY_DATA_DIR: /data
+    volumes:
+      - ./app/page.tsx:/app/app/page.tsx
+      - ./app/actions.ts:/app/app/actions.ts
+      - ./app/layout.tsx:/app/app/layout.tsx
+      - ./app/globals.css:/app/app/globals.css
+      - ./app/login:/app/app/login
+      - ./app/api:/app/app/api
+      - ./components:/app/components
+      - ./lib:/app/lib
+      - ./public:/app/public
+      - ./tests:/app/tests
+      - ./package.json:/app/package.json
+      - ./package-lock.json:/app/package-lock.json
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./next.config.mjs:/app/next.config.mjs
+      - ./postcss.config.mjs:/app/postcss.config.mjs
+      - ./components.json:/app/components.json
+      - ./next-env.d.ts:/app/next-env.d.ts
+      - ./proxy.ts:/app/proxy.ts
+      - frontend_node_modules:/app/node_modules
+      - frontend_next:/app/.next
+      - frontend_data:/data
+    depends_on:
+      backend:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync
+          path: ./app
+          target: /app/app
+        - action: sync
+          path: ./components
+          target: /app/components
+        - action: sync
+          path: ./lib
+          target: /app/lib
+        - action: rebuild
+          path: package.json
+        - action: rebuild
+          path: package-lock.json
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend.dev
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 10s
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      BACKEND_API_TOKEN: ${BACKEND_API_TOKEN:?Run npm run auth:setup first}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_BUCKET: ${SUPABASE_BUCKET:-loan-documents}
+      LOCAL_DB_PATH: /data/ledgerly.db
+      LOCAL_UPLOAD_DIR: /uploads
+    volumes:
+      - ./backend:/app/backend
+      - backend_data:/data
+      - backend_uploads:/uploads
+    develop:
+      watch:
+        - action: sync
+          path: ./backend
+          target: /app/backend
+          ignore:
+            - __pycache__/
+            - .pytest_cache/
+        - action: rebuild
+          path: backend/requirements.txt
+
+volumes:
+  frontend_node_modules:
+  frontend_next:
+  frontend_data:
+  backend_data:
+  backend_uploads:
